@@ -10,6 +10,7 @@ import ru.yandex.kingartaved.reservation_app.data.model.Reservation;
 import ru.yandex.kingartaved.reservation_app.data.model.ReservationEntity;
 import ru.yandex.kingartaved.reservation_app.data.repository.ReservationRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -33,7 +34,6 @@ public class ReservationService {
     public List<Reservation> findAllReservations() {
 
         List<ReservationEntity> allEntities = repository.findAll();
-
         return allEntities.stream()
                 .map(this::toDomainReservation).toList();
     }
@@ -45,7 +45,7 @@ public class ReservationService {
             throw new IllegalArgumentException("status должен быть пуст");
         }
 
-        if(!reservationToCreate.endDate().isAfter(reservationToCreate.startDate())){
+        if (!reservationToCreate.endDate().isAfter(reservationToCreate.startDate())) {
             throw new IllegalArgumentException("Дата старта должна быть минимум на 1 день раньше даты окончания");
         }
 
@@ -69,10 +69,14 @@ public class ReservationService {
         ReservationEntity entity = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Бронь с id = " + id + " не найдена"));
 
-
         if (entity.getStatus() != ReservationStatusEnum.PENDING) {
             throw new IllegalStateException("Нельзя изменить бронь с id = " + id + ": статус = " + entity.getStatus());
         }
+
+        if (!reservationToUpdate.endDate().isAfter(reservationToUpdate.startDate())) {
+            throw new IllegalArgumentException("Дата старта должна быть минимум на 1 день раньше даты окончания");
+        }
+
         var updatedEntityToSave = new ReservationEntity(
                 entity.getId(), //берем старый id
                 reservationToUpdate.userId(),
@@ -88,57 +92,61 @@ public class ReservationService {
     @Transactional
     public void cancelReservation(Long id) {
 
-        repository.findById(id).ifPresentOrElse(
-                entity -> {
-                    repository.setStatus(id, ReservationStatusEnum.CANCELLED);
-                    logger.info("Бронь с id = {} успешно отменена", id);
-                },
-                () -> {
-                    throw new EntityNotFoundException("Бронь с id = " + id + " не найдена");
-                }
-        );
+        ReservationEntity entity = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Бронь с id = " + id + " не найдена"));
+        if (entity.getStatus() == ReservationStatusEnum.APPROVED) {
+            throw new IllegalStateException("Нельзя отменить бронь. Пожалуйста, свяжитесь с менеджером.");
+        }
+        if (entity.getStatus() == ReservationStatusEnum.CANCELLED) {
+            throw new IllegalStateException("Нельзя отменить бронь, она была отменена ранее");
+        }
+
+        repository.setStatus(id, ReservationStatusEnum.CANCELLED);
+        logger.info("Бронь с id = {} успешно отменена", id);
     }
 
     public Reservation approveReservation(Long id) {
 
-        ReservationEntity entity = repository.findById(id)
+        ReservationEntity reservationEntity = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Бронь с id = " + id + " не найдена"));
 
-        if (entity.getStatus() != ReservationStatusEnum.PENDING) {
-            throw new IllegalArgumentException("Нельзя подтвердить бронь с id = " + id + ": статус = " + entity.getStatus());
+        if (reservationEntity.getStatus() != ReservationStatusEnum.PENDING) {
+            throw new IllegalArgumentException("Нельзя подтвердить бронь с id = " + id + ": статус = " + reservationEntity.getStatus());
         }
 
-        boolean isConflict = isReservationConflict(entity);
+        boolean isConflict = isReservationConflict(
+                reservationEntity.getRoomId(),
+                reservationEntity.getStartDate(),
+                reservationEntity.getEndDate()
+        );
 
         if (isConflict) {
             throw new IllegalArgumentException("Бронь конфликтует с другой бронью");
         }
 
-        entity.setStatus(ReservationStatusEnum.APPROVED);
-        repository.save(entity);
+        reservationEntity.setStatus(ReservationStatusEnum.APPROVED);
+        repository.save(reservationEntity);
 
-        return toDomainReservation(entity);
+        return toDomainReservation(reservationEntity);
     }
 
     private boolean isReservationConflict(
-            ReservationEntity reservationEntity
+            Long roomId,
+            LocalDate startDate,
+            LocalDate endDate
     ) {
-        for (ReservationEntity existingReservationEntity : repository.findAll()) {
-            if (reservationEntity.getId().equals(existingReservationEntity.getId())) {
-                continue;
-            }
-            if (!reservationEntity.getRoomId().equals(existingReservationEntity.getRoomId())) {
-                continue;
-            }
-            if (!existingReservationEntity.getStatus().equals(ReservationStatusEnum.APPROVED)) {
-                continue;
-            }
-            if (reservationEntity.getStartDate().isBefore(existingReservationEntity.getEndDate())
-                    && existingReservationEntity.getStartDate().isBefore(reservationEntity.getEndDate())) {
-                return true;
-            }
+        List<Long> conflictingReservationIds = repository.findConflictReservationIds(
+                roomId,
+                startDate,
+                endDate,
+                ReservationStatusEnum.APPROVED
+        );
+
+        if(conflictingReservationIds.isEmpty()){
+            return false;
         }
-        return false;
+        logger.info("Найдены конфликтующие брони: {}", conflictingReservationIds);
+        return true;
     }
 
     private Reservation toDomainReservation(

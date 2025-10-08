@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.LocalDateTime;
+import java.util.stream.Collectors;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -52,20 +53,41 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(exception = {
             IllegalArgumentException.class,
             IllegalStateException.class,
-            MethodArgumentNotValidException.class
+//            MethodArgumentNotValidException.class
     })
     public ResponseEntity<ErrorResponseDto> handleBadRequest(
             RuntimeException e
+//            Exception e
     ) {
-        logger.error("Обработка badRequest", e);
+        logger.error("Обработка bad request", e);
 
         var errorDto = new ErrorResponseDto(
-                "Bad request",
+                "Ошибка валидации данных",
                 e.getMessage(),
                 LocalDateTime.now()
         );
-
         return ResponseEntity.status(HttpStatus.BAD_REQUEST) //400
+                .body(errorDto);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponseDto> handleValidationException(
+            MethodArgumentNotValidException e
+    ) {
+        logger.error("Обработка MethodArgumentNotValidException", e);
+
+        // Собираем все ошибки в одно сообщение
+        String errorMessage = e.getBindingResult().getFieldErrors().stream()
+                .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+
+        var errorDto = new ErrorResponseDto(
+                "Ошибка валидации данных",
+                errorMessage.isEmpty() ? "Ошибка валидации данных по умолчанию" : errorMessage,
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(errorDto);
     }
 }

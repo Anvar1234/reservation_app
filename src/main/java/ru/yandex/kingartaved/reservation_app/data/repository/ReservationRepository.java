@@ -65,4 +65,18 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
             @Param("id") Long id,
             @Param("status") ReservationStatusEnum status
      );
+
+    @Query("""
+            SELECT r.id FROM ReservationEntity r
+            WHERE r.roomId = :roomId
+            AND :startDate < r.endDate
+            AND :endDate > r.startDate
+            AND r.status = :status
+            """)
+    List<Long> findConflictReservationIds(
+           @Param("roomId") Long roomId,
+           @Param("startDate") LocalDate startDate,
+           @Param("endDate") LocalDate endDate,
+           @Param("status") ReservationStatusEnum status
+    );
 }
