@@ -25,14 +25,6 @@ public class ReservationService {
     private final ReservationMapper mapper;
     private final ReservationAvailabilityService availabilityService;
 
-//    public ReservationService(
-//            ReservationRepository repository,
-//            ReservationMap mapper
-//    ) {
-//        this.repository = repository;
-//        this.mapper = mapper;
-//    }
-
     public Reservation getReservationById(Long id) {
         ReservationEntity entity = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -146,36 +138,4 @@ public class ReservationService {
 
         return mapper.toDomain(reservationEntity);
     }
-
-//    private boolean isReservationConflict(
-//            Long roomId,
-//            LocalDate startDate,
-//            LocalDate endDate
-//    ) {
-//        List<Long> conflictingReservationIds = repository.findConflictReservationIds(
-//                roomId,
-//                startDate,
-//                endDate,
-//                ReservationStatusEnum.APPROVED
-//        );
-//
-//        if (conflictingReservationIds.isEmpty()) {
-//            return false;
-//        }
-//        logger.info("Найдены конфликтующие брони: {}", conflictingReservationIds);
-//        return true;
-////    }
-//
-//    private Reservation toDomainReservation(
-//            ReservationEntity entity
-//    ) {
-//        return new Reservation(
-//                entity.getId(),
-//                entity.getUserId(),
-//                entity.getRoomId(),
-//                entity.getStartDate(),
-//                entity.getEndDate(),
-//                entity.getStatus()
-//        );
-//    }
 }

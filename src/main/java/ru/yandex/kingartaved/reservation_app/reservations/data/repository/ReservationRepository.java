@@ -15,45 +15,6 @@ import java.util.List;
 @Repository
 public interface ReservationRepository extends JpaRepository<ReservationEntity, Long> {
 
-//    List<ReservationEntity> findAllByStatusIs(ReservationStatusEnum status);
-
-//    @Query(value = "SELECT * FROM reservations r WHERE r.status = :status ", nativeQuery = true) //SQL (native)
-//    List<ReservationEntity> findAllByStatusIs(ReservationStatusEnum status);
-
-//    @Query("""
-//            SELECT r FROM ReservationEntity r
-//            WHERE r.status = :status
-//            """)
-//        //JPQL
-//    List<ReservationEntity> findAllByStatusIs(ReservationStatusEnum status);
-//
-//    @Query("""
-//            SELECT r FROM ReservationEntity r
-//            WHERE r.roomId = :roomId
-//            """)
-//        //JPQL
-//    List<ReservationEntity> findAllByRoomId(@Param("roomId") Long roomId);
-//
-//    @Transactional
-//    @Modifying
-//    @Query("""
-//            UPDATE ReservationEntity r
-//            SET r.userId = :userId,
-//                r.roomId = :roomId,
-//                r.startDate = :startDate,
-//                r.endDate = :endDate,
-//                r.status = :status
-//            WHERE r.id = :id
-//            """)
-//    int updateAllFields(
-//            @Param("id") Long id,
-//            @Param("userId") Long userId,
-//            @Param("roomId") Long roomId,
-//            @Param("startDate") LocalDate startDate,
-//            @Param("endDate") LocalDate endDate,
-//            @Param("status") ReservationStatusEnum status
-//    );
-
     @Modifying
     @Query("""
             UPDATE ReservationEntity r

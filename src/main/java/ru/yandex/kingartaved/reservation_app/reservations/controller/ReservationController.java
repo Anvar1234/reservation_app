@@ -20,10 +20,6 @@ public class ReservationController {
     Logger logger = LoggerFactory.getLogger(ReservationController.class);
     private final ReservationService reservationService;
 
-//    public ReservationController(ReservationService reservationService) {
-//        this.reservationService = reservationService;
-//    }
-
     @GetMapping("/{id}")
     public ResponseEntity<Reservation> getReservationById(
             @PathVariable("id") Long id

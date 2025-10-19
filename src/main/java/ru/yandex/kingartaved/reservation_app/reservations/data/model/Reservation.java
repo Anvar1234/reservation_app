@@ -7,7 +7,7 @@ import ru.yandex.kingartaved.reservation_app.reservations.data.constant.Reservat
 
 import java.time.LocalDate;
 
-//Прописываем правила валидации входящего в методы объекта
+//Правила валидации входящего в методы объекта
 public record Reservation(
         @Null
         Long id,
