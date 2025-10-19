@@ -1,4 +1,4 @@
-package ru.yandex.kingartaved.reservation_app.data.constant;
+package ru.yandex.kingartaved.reservation_app.reservations.data.constant;
 
 public enum ReservationStatusEnum {
     PENDING,

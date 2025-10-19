@@ -1,25 +1,28 @@
-package ru.yandex.kingartaved.reservation_app.controller;
+package ru.yandex.kingartaved.reservation_app.reservations.controller;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.yandex.kingartaved.reservation_app.data.model.Reservation;
-import ru.yandex.kingartaved.reservation_app.service.ReservationService;
+import ru.yandex.kingartaved.reservation_app.reservations.data.model.Reservation;
+import ru.yandex.kingartaved.reservation_app.reservations.service.ReservationSearchFilter;
+import ru.yandex.kingartaved.reservation_app.reservations.service.ReservationService;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RequestMapping("api/v1/reservations")
 @RestController
 public class ReservationController {
     Logger logger = LoggerFactory.getLogger(ReservationController.class);
     private final ReservationService reservationService;
 
-    public ReservationController(ReservationService reservationService) {
-        this.reservationService = reservationService;
-    }
+//    public ReservationController(ReservationService reservationService) {
+//        this.reservationService = reservationService;
+//    }
 
     @GetMapping("/{id}")
     public ResponseEntity<Reservation> getReservationById(
@@ -32,10 +35,21 @@ public class ReservationController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Reservation>> getAllReservations() {
+    public ResponseEntity<List<Reservation>> getAllReservations(
+            @RequestParam(name = "roomId", required = false) Long roomId,
+            @RequestParam(name = "userId", required = false) Long userId,
+            @RequestParam(name = "pageSize", required = false) Integer pageSize,
+            @RequestParam(name = "pageNumber", required = false) Integer pageNumber
+    ) {
         logger.info("Вызван метод: getAllReservations()");
+        ReservationSearchFilter filter = new ReservationSearchFilter(
+                roomId,
+                userId,
+                pageSize,
+                pageNumber
+        );
         return ResponseEntity.status(HttpStatus.OK)
-                .body(reservationService.findAllReservations());
+                .body(reservationService.searchAllByFilter(filter));
     }
 
     @PostMapping()
