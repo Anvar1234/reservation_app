@@ -1,4 +1,4 @@
-package ru.yandex.kingartaved.reservation_app.exception;
+package ru.yandex.kingartaved.reservation_app.reservations.exception;
 
 import java.time.LocalDateTime;
 

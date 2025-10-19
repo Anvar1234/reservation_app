@@ -1,6 +1,5 @@
-package ru.yandex.kingartaved.reservation_app.exception;
+package ru.yandex.kingartaved.reservation_app.reservations.exception;
 
-import jakarta.persistence.Entity;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

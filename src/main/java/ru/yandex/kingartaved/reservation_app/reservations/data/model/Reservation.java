@@ -1,10 +1,9 @@
-package ru.yandex.kingartaved.reservation_app.data.model;
+package ru.yandex.kingartaved.reservation_app.reservations.data.model;
 
 import jakarta.validation.constraints.FutureOrPresent;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Null;
-import ru.yandex.kingartaved.reservation_app.data.constant.ReservationStatusEnum;
+import ru.yandex.kingartaved.reservation_app.reservations.data.constant.ReservationStatusEnum;
 
 import java.time.LocalDate;
 

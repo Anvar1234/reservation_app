@@ -1,15 +1,14 @@
-package ru.yandex.kingartaved.reservation_app.data.repository;
+package ru.yandex.kingartaved.reservation_app.reservations.data.repository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import ru.yandex.kingartaved.reservation_app.data.constant.ReservationStatusEnum;
-import ru.yandex.kingartaved.reservation_app.data.model.ReservationEntity;
+import ru.yandex.kingartaved.reservation_app.reservations.data.constant.ReservationStatusEnum;
+import ru.yandex.kingartaved.reservation_app.reservations.data.model.ReservationEntity;
 
-import java.beans.Transient;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -78,5 +77,16 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
            @Param("startDate") LocalDate startDate,
            @Param("endDate") LocalDate endDate,
            @Param("status") ReservationStatusEnum status
+    );
+
+    @Query("""
+            SELECT r FROM ReservationEntity r
+            WHERE (:roomId IS NULL OR r.roomId = :roomId)
+            AND (:userId IS NULL OR r.userId = :userId)
+            """)
+    List<ReservationEntity> searchAllByFilter(
+            @Param("roomId") Long roomId,
+            @Param("userId") Long userId,
+            Pageable pageable
     );
 }

@@ -1,11 +1,11 @@
-package ru.yandex.kingartaved.reservation_app.data.model;
+package ru.yandex.kingartaved.reservation_app.reservations.data.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import ru.yandex.kingartaved.reservation_app.data.constant.ReservationStatusEnum;
+import ru.yandex.kingartaved.reservation_app.reservations.data.constant.ReservationStatusEnum;
 
 import java.time.LocalDate;
 
